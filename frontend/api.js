@@ -1,39 +1,39 @@
+
 async function callApi(path, method = 'GET', body = null) {
-    const headers = {};
     const token = localStorage.getItem('token');
+    const headers = {};
 
     if (token) {
         headers['X-Auth-Token'] = token;
     }
 
-    let dataToSend = body;
+    const options = {
+        method: method,
+        headers: headers
+    };
 
-    if (body && !(body instanceof FormData)) {
+    if (body instanceof FormData) {
+        options.body = body;
+    } else if (body !== null) {
         headers['Content-Type'] = 'application/json';
-        dataToSend = JSON.stringify(body);
+        options.body = JSON.stringify(body);
     }
 
     try {
-        const response = await fetch(API_URL + path, {
-            method: method,
-            headers: headers,
-            body: dataToSend
-        });
-
+        const response = await fetch(API_URL + path, options);
         const result = await response.json();
 
-        if (response.status === 401 && token) {
+        if (response.status === 401) {
             localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            window.location.href = 'login.html';
+
+            if (!location.pathname.endsWith('login.html') &&
+                !location.pathname.endsWith('register.html')) {
+                location.href = 'login.html';
+            }
         }
 
         return result;
     } catch (error) {
-        return {
-            success: false,
-            message: 'Tidak dapat terhubung ke server. Periksa koneksi dan alamat API.',
-            data: null
-        };
+        throw new Error('Tidak dapat terhubung ke server. Periksa koneksi atau alamat API.');
     }
 }

@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PENNY - Categories</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="dashboard.html" class="brand">PENNY</a>
+
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="wallets.html">Wallets</a>
+            <a href="categories.html" class="active">Categories</a>
+            <a href="transactions.html">Transactions</a>
+            <button type="button" id="logout-button" class="nav-logout">Logout</button>
+        </div>
+    </nav>
+
+    <main class="page-container">
+        <div class="page-heading">
+            <div>
+                <h1>Categories</h1>
+                <p>Kelola kategori pemasukan dan pengeluaranmu.</p>
+            </div>
+
+            <button type="button" id="add-category-button" class="primary-button">
+                + Tambah Kategori
+            </button>
+        </div>
+
+        <section class="feature-panel">
+            <div class="feature-toolbar">
+                <label for="category-type-filter">Tampilkan kategori</label>
+
+                <select id="category-type-filter">
+                    <option value="">Semua kategori</option>
+                    <option value="income">Pemasukan</option>
+                    <option value="expense">Pengeluaran</option>
+                </select>
+            </div>
+
+            <div class="feature-table-wrap">
+                <table class="feature-table">
+                    <thead>
+                        <tr>
+                            <th>Nama Kategori</th>
+                            <th>Jenis</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="category-list">
+                        <tr>
+                            <td colspan="3" class="empty-cell">Memuat kategori...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div id="category-dialog" class="feature-modal">
+        <div class="feature-modal-content">
+            <div class="feature-modal-heading">
+                <h2 id="category-dialog-title">Tambah Kategori</h2>
+                <button type="button" id="close-category-dialog" class="modal-close">×</button>
+            </div>
+
+            <form id="category-form">
+                <label for="category-name">Nama kategori</label>
+                <input type="text" id="category-name" maxlength="50"
+                    required placeholder="Contoh: Makanan">
+
+                <label for="category-type">Jenis kategori</label>
+                <select id="category-type" required>
+                    <option value="expense">Pengeluaran</option>
+                    <option value="income">Pemasukan</option>
+                </select>
+
+                <div class="feature-form-actions">
+                    <button type="button" id="cancel-category-button" class="secondary-button">
+                        Batal
+                    </button>
+
+                    <button type="submit" id="save-category-button" class="primary-button">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="config.js"></script>
+    <script src="api.js"></script>
+    <script src="ui.js"></script>
+    <script src="auth.js"></script>
+    <script src="categories.js"></script>
+</body>
+</html>
