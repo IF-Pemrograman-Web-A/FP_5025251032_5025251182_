@@ -1,4 +1,3 @@
 .env
 uploads/receipts/*
 !uploads/receipts/.gitkeep
-readme.md
