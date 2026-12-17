@@ -20,7 +20,9 @@ const FILES_TO_CACHE = [
     './transactions.js',
     './dashboard.js',
     './pwa.js',
-    './manifest.json'
+    './manifest.json',
+    './icon-192.png',
+    './icon-512.png'
 ];
 
 self.addEventListener('install', event => {
