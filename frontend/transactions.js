@@ -1,4 +1,3 @@
-
 let transactions = [];
 let wallets = [];
 let categories = [];
@@ -87,15 +86,15 @@ async function loadCategoryOptions(type = transactionType.value) {
 async function loadTransactions() {
     transactionList.replaceChildren();
 
-    const row = document.createElement('tr');
-    const cell = document.createElement('td');
+    const loadingRow = document.createElement('tr');
+    const loadingCell = document.createElement('td');
 
-    cell.colSpan = 8;
-    cell.className = 'empty-cell';
-    cell.textContent = error.message;
+    loadingCell.colSpan = 8;
+    loadingCell.className = 'empty-cell';
+    loadingCell.textContent = 'Memuat transaksi...';
 
-    row.appendChild(cell);
-    transactionList.appendChild(row);
+    loadingRow.appendChild(loadingCell);
+    transactionList.appendChild(loadingRow);
 
     const params = new URLSearchParams();
 
@@ -120,16 +119,26 @@ async function loadTransactions() {
 
         transactions = result.data || [];
         renderTransactions();
+
     } catch (error) {
-        transactionList.innerHTML =
-            `<tr><td colspan="8" class="empty-cell">${error.message}</td></tr>`;
+        transactionList.replaceChildren();
+
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+
+        cell.colSpan = 8;
+        cell.className = 'empty-cell';
+        cell.textContent = error.message;
+
+        row.appendChild(cell);
+        transactionList.appendChild(row);
 
         showToast(error.message, 'error');
     }
 }
 
 function renderTransactions() {
-    transactionList.innerHTML = '';
+    transactionList.replaceChildren();
 
     if (transactions.length === 0) {
         transactionList.innerHTML =
@@ -281,18 +290,23 @@ async function openEditTransaction(transaction) {
     receiptPreviewContainer.style.display = 'none';
     clearPreviewUrl();
 
-    await loadCategoryOptions(transaction.type);
-    transactionCategory.value = transaction.category_id;
+    try {
+        await loadCategoryOptions(transaction.type);
+        transactionCategory.value = transaction.category_id;
 
-    if (transaction.receipt_path) {
-        oldReceiptContainer.style.display = 'block';
-        oldReceiptPreview.src = API_URL + '/' + transaction.receipt_path;
-    } else {
-        oldReceiptContainer.style.display = 'none';
-        oldReceiptPreview.removeAttribute('src');
+        if (transaction.receipt_path) {
+            oldReceiptContainer.style.display = 'block';
+            oldReceiptPreview.src = API_URL + '/' + transaction.receipt_path;
+        } else {
+            oldReceiptContainer.style.display = 'none';
+            oldReceiptPreview.removeAttribute('src');
+        }
+
+        transactionDialog.classList.add('show');
+
+    } catch (error) {
+        showToast(error.message, 'error');
     }
-
-    transactionDialog.classList.add('show');
 }
 
 function closeTransactionDialog() {
@@ -389,8 +403,10 @@ async function saveTransaction(event) {
 
         closeTransactionDialog();
         await loadTransactions();
+
     } catch (error) {
         showToast(error.message, 'error');
+
     } finally {
         saveTransactionButton.disabled = false;
         saveTransactionButton.textContent = 'Simpan';
@@ -414,6 +430,7 @@ async function deleteTransaction(id) {
 
         showToast(result.message || 'Transaksi berhasil dihapus', 'success');
         await loadTransactions();
+
     } catch (error) {
         showToast(error.message, 'error');
     }
@@ -440,8 +457,12 @@ transactionReceipt.addEventListener('change', () => {
     previewReceipt(transactionReceipt.files[0]);
 });
 
-transactionType.addEventListener('change', () => {
-    loadCategoryOptions(transactionType.value);
+transactionType.addEventListener('change', async () => {
+    try {
+        await loadCategoryOptions(transactionType.value);
+    } catch (error) {
+        showToast(error.message, 'error');
+    }
 });
 
 transactionForm.addEventListener('submit', saveTransaction);
@@ -471,6 +492,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadWalletOptions();
         await loadCategoryOptions('expense');
         await loadTransactions();
+
     } catch (error) {
         showToast(error.message, 'error');
     }

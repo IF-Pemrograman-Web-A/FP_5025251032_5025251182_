@@ -1,4 +1,3 @@
-
 let categories = [];
 let editingCategoryId = null;
 
@@ -18,15 +17,15 @@ function getCategoryTypeName(type) {
 async function loadCategories() {
     categoryList.replaceChildren();
 
-    const row = document.createElement('tr');
-    const cell = document.createElement('td');
+    const loadingRow = document.createElement('tr');
+    const loadingCell = document.createElement('td');
 
-    cell.colSpan = 3;
-    cell.className = 'empty-cell';
-    cell.textContent = error.message;
+    loadingCell.colSpan = 3;
+    loadingCell.className = 'empty-cell';
+    loadingCell.textContent = 'Memuat kategori...';
 
-    row.appendChild(cell);
-    categoryList.appendChild(row);
+    loadingRow.appendChild(loadingCell);
+    categoryList.appendChild(loadingRow);
 
     try {
         const result = await callApi('/api/categories/read.php');
@@ -37,9 +36,19 @@ async function loadCategories() {
 
         categories = result.data || [];
         renderCategories();
+
     } catch (error) {
-        categoryList.innerHTML =
-            `<tr><td colspan="3" class="empty-cell">${error.message}</td></tr>`;
+        categoryList.replaceChildren();
+
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+
+        cell.colSpan = 3;
+        cell.className = 'empty-cell';
+        cell.textContent = error.message;
+
+        row.appendChild(cell);
+        categoryList.appendChild(row);
 
         showToast(error.message, 'error');
     }
@@ -58,7 +67,7 @@ function renderCategories() {
         return;
     }
 
-    categoryList.innerHTML = '';
+    categoryList.replaceChildren();
 
     filteredCategories.forEach(category => {
         const row = document.createElement('tr');
@@ -159,8 +168,10 @@ async function saveCategory(event) {
 
         closeCategoryDialog();
         await loadCategories();
+
     } catch (error) {
         showToast(error.message, 'error');
+
     } finally {
         saveCategoryButton.disabled = false;
         saveCategoryButton.textContent = 'Simpan';
@@ -186,6 +197,7 @@ async function deleteCategory(id) {
 
         showToast(result.message || 'Kategori berhasil dihapus', 'success');
         await loadCategories();
+
     } catch (error) {
         showToast(error.message, 'error');
     }

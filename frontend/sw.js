@@ -1,4 +1,4 @@
-const CACHE_NAME = 'penny-cache-v1';
+const CACHE_NAME = 'penny-cache-v2';
 
 const FILES_TO_CACHE = [
     './',
@@ -25,33 +25,37 @@ const FILES_TO_CACHE = [
 
 self.addEventListener('install', event => {
     event.waitUntil(
-        caches.open(CACHE_NAME).then(cache => {
-            return cache.addAll(FILES_TO_CACHE);
-        })
+        caches.open(CACHE_NAME)
+            .then(cache => cache.addAll(FILES_TO_CACHE))
+            .then(() => self.skipWaiting())
     );
-
-    self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {
     event.waitUntil(
-        caches.keys().then(keys => {
-            return Promise.all(
-                keys
-                    .filter(key => key !== CACHE_NAME)
-                    .map(key => caches.delete(key))
-            );
-        })
+        caches.keys()
+            .then(keys => {
+                return Promise.all(
+                    keys.map(key => {
+                        if (key !== CACHE_NAME) {
+                            return caches.delete(key);
+                        }
+                    })
+                );
+            })
+            .then(() => self.clients.claim())
     );
-
-    self.clients.claim();
 });
 
 self.addEventListener('fetch', event => {
     const request = event.request;
     const url = new URL(request.url);
 
-    if (request.method !== 'GET' || url.origin !== self.location.origin) {
+    if (request.method !== 'GET') {
+        return;
+    }
+
+    if (url.origin !== self.location.origin) {
         return;
     }
 
@@ -61,35 +65,48 @@ self.addEventListener('fetch', event => {
 
     if (request.mode === 'navigate') {
         event.respondWith(
-            fetch(request).then(response => {
-                return response;
-            }).catch(() => {
-                return caches.match(request).then(cachedPage => {
-                    return cachedPage || caches.match('./offline.html');
-                });
-            })
+            fetch(request)
+                .then(response => {
+                    if (response.ok) {
+                        const responseCopy = response.clone();
+
+                        caches.open(CACHE_NAME)
+                            .then(cache => cache.put(request, responseCopy));
+                    }
+
+                    return response;
+                })
+                .catch(async () => {
+                    const cachedPage = await caches.match(request);
+
+                    if (cachedPage) {
+                        return cachedPage;
+                    }
+
+                    return caches.match('./offline.html');
+                })
         );
 
         return;
     }
 
     event.respondWith(
-        caches.match(request).then(cachedFile => {
-            if (cachedFile) {
-                return cachedFile;
-            }
-
-            return fetch(request).then(response => {
-                if (response.ok) {
-                    const responseCopy = response.clone();
-
-                    caches.open(CACHE_NAME).then(cache => {
-                        cache.put(request, responseCopy);
-                    });
+        caches.match(request)
+            .then(cachedFile => {
+                if (cachedFile) {
+                    return cachedFile;
                 }
 
-                return response;
-            });
-        })
+                return fetch(request).then(response => {
+                    if (response.ok) {
+                        const responseCopy = response.clone();
+
+                        caches.open(CACHE_NAME)
+                            .then(cache => cache.put(request, responseCopy));
+                    }
+
+                    return response;
+                });
+            })
     );
 });

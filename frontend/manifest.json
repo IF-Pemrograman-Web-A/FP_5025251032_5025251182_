@@ -1,0 +1,11 @@
+{
+    "name": "PENNY - Financial Tracker",
+    "short_name": "PENNY",
+    "description": "Aplikasi pencatat keuangan pribadi.",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#faf9fc",
+    "theme_color": "#8d78b7",
+    "orientation": "portrait"
+}
