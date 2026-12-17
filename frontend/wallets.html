@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wallets | PENNY</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#8d78b7">
 </head>
+
 <body>
     <nav class="navbar">
         <a href="dashboard.html" class="brand">PENNY</a>
@@ -53,10 +56,16 @@
         </section>
     </main>
 
-    <dialog class="wallet-dialog" id="wallet-dialog">
+    <dialog class="wallet-dialog" id="wallet-dialog" 
+        aria-labelledby="dialog-title" aria-modal="true">
         <form id="wallet-form">
             <div class="dialog-heading">
                 <h2 id="dialog-title">Tambah Dompet</h2>
+
+                <button type="button" class="modal-close"
+                    id="close-dialog" aria-label="Tutup dialog">
+                &times;
+    </button>
             </div>
 
             <input type="hidden" id="wallet-id">
@@ -92,12 +101,14 @@
         </form>
     </dialog>
 
-    <div id="toast-container" class="toast-container"></div>
+    <div id="toast-container" class="toast-container"
+        aria-live="polite" aria-atomic="true"></div>
 
     <script src="config.js"></script>
     <script src="api.js"></script>
     <script src="ui.js"></script>
     <script src="auth.js"></script>
     <script src="wallets.js"></script>
+    <script src="pwa.js"></script>
 </body>
 </html>

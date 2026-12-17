@@ -1,4 +1,3 @@
-
 async function callApi(path, method = 'GET', body = null) {
     const token = localStorage.getItem('token');
     const headers = {};
@@ -21,7 +20,14 @@ async function callApi(path, method = 'GET', body = null) {
 
     try {
         const response = await fetch(API_URL + path, options);
-        const result = await response.json();
+        
+        let result;
+
+        try {
+            result = await response.json();
+        } catch (error) {
+            throw new Error('Respons server tidak valid. Periksa file PHP.');
+        }
 
         if (response.status === 401) {
             localStorage.removeItem('token');

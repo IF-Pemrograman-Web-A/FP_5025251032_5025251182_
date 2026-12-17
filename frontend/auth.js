@@ -12,13 +12,18 @@ function setupLogout() {
     }
 }
 
+
 async function logout() {
-    await callApi('/api/auth/logout.php', 'POST');
+    try {
+        await callApi('/api/auth/logout.php', 'POST');
+    } catch (error) {
+        console.log(error.message);
+    } finally {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
 
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-
-    window.location.href = 'login.html';
+        window.location.href = 'login.html';
+    }
 }
 
 async function handleLogin(event) {
@@ -30,30 +35,36 @@ async function handleLogin(event) {
 
     setLoading(button, true, 'Memeriksa...');
 
-    const result = await callApi('/api/auth/login.php', 'POST', {
-        email: email,
-        password: password
-    });
+    try {
+        const result = await callApi('/api/auth/login.php', 'POST', {
+            email: email,
+            password: password
+        });
 
-    setLoading(button, false);
+        if (!result.success) {
+            showToast(result.message || 'Login gagal', 'error');
+            return;
+        }
 
-    if (!result.success) {
-        showToast(result.message || 'Login gagal', 'error');
-        return;
+        if (!result.data || !result.data.token) {
+            showToast('Respons login belum berisi token.', 'error');
+            return;
+        }
+
+        localStorage.setItem('token', result.data.token);
+
+        if (result.data.user) {
+            localStorage.setItem('user', JSON.stringify(result.data.user));
+        }
+
+        window.location.href = 'dashboard.html';
+
+    } catch (error) {
+        showToast(error.message, 'error');
+
+    } finally {
+        setLoading(button, false);
     }
-
-    if (!result.data || !result.data.token) {
-        showToast('Respons login belum berisi token. Periksa backend auth.', 'error');
-        return;
-    }
-
-    localStorage.setItem('token', result.data.token);
-
-    if (result.data.user) {
-        localStorage.setItem('user', JSON.stringify(result.data.user));
-    }
-
-    window.location.href = 'dashboard.html';
 }
 
 async function handleRegister(event) {

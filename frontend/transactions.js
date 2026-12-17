@@ -85,8 +85,17 @@ async function loadCategoryOptions(type = transactionType.value) {
 }
 
 async function loadTransactions() {
-    transactionList.innerHTML =
-        '<tr><td colspan="8" class="empty-cell">Memuat transaksi...</td></tr>';
+    transactionList.replaceChildren();
+
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+
+    cell.colSpan = 8;
+    cell.className = 'empty-cell';
+    cell.textContent = error.message;
+
+    row.appendChild(cell);
+    transactionList.appendChild(row);
 
     const params = new URLSearchParams();
 
@@ -223,7 +232,7 @@ function clearPreviewUrl() {
     }
 }
 
-function openAddTransaction() {
+async function openAddTransaction() {
     editingTransactionId = null;
     transactionForm.reset();
 
@@ -231,7 +240,11 @@ function openAddTransaction() {
         'Tambah Transaksi';
 
     transactionType.value = 'expense';
-    transactionDate.value = new Date().toISOString().slice(0, 10);
+
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+    transactionDate.value = now.toISOString().slice(0, 10);
 
     selectedReceiptFile = null;
     removeOldReceipt.checked = false;
@@ -240,9 +253,13 @@ function openAddTransaction() {
     oldReceiptContainer.style.display = 'none';
 
     clearPreviewUrl();
-    loadCategoryOptions('expense');
 
-    transactionDialog.classList.add('show');
+    try {
+        await loadCategoryOptions('expense');
+        transactionDialog.classList.add('show');
+    } catch (error) {
+        showToast(error.message, 'error');
+    }
 }
 
 async function openEditTransaction(transaction) {
@@ -449,7 +466,6 @@ document.getElementById('reset-filter-button')
 
 document.addEventListener('DOMContentLoaded', async () => {
     if (typeof requireLogin === 'function') requireLogin();
-    if (typeof setupLogout === 'function') setupLogout();
 
     try {
         await loadWalletOptions();

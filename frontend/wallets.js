@@ -7,7 +7,7 @@ const walletForm = document.getElementById('wallet-form');
 const saveWalletButton = document.getElementById('save-wallet-button');
 
 async function loadWallets() {
-    walletList.innerHTML = '<p>Memuat dompet...</p>';
+    walletList.textContent = 'Memuat dompet...';
 
     try {
         const result = await callApi('/api/wallets/read.php');
@@ -19,7 +19,7 @@ async function loadWallets() {
         wallets = result.data || [];
         renderWallets();
     } catch (error) {
-        walletList.innerHTML = `<p>${error.message}</p>`;
+        walletList.textContent = error.message;
         showToast(error.message, 'error');
     }
 }
@@ -27,8 +27,19 @@ async function loadWallets() {
 function renderWallets() {
     walletList.innerHTML = '';
 
+    const totalBalance = wallets.reduce((total, wallet) => {
+        return total + Number(wallet.balance || 0);
+    }, 0);
+
+    document.getElementById('total-balance').textContent =
+        formatRupiah(totalBalance);
+
+    document.getElementById('wallet-count').textContent =
+        wallets.length + ' dompet';
+
     if (wallets.length === 0) {
-        walletList.innerHTML = '<p>Belum ada dompet. Tambahkan dompet pertamamu.</p>';
+        walletList.textContent =
+            'Belum ada dompet. Tambahkan dompet pertamamu.';
         return;
     }
 
@@ -80,10 +91,13 @@ function renderWallets() {
 }
 
 function openAddForm() {
-    document.getElementById('dialog-title').textContent = 'Tambah Dompet';
     walletForm.reset();
+
+    document.getElementById('dialog-title').textContent = 'Tambah Dompet';
     document.getElementById('wallet-id').value = '';
-    walletDialog.classList.add('show');
+    document.getElementById('initial-balance').value = 0;
+
+    walletDialog.showModal();
 }
 
 function openEditForm(wallet) {
@@ -91,13 +105,14 @@ function openEditForm(wallet) {
     document.getElementById('wallet-id').value = wallet.id;
     document.getElementById('wallet-name').value = wallet.name;
     document.getElementById('wallet-type').value = wallet.type;
-    document.getElementById('wallet-balance').value = wallet.initial_balance || 0;
+    document.getElementById('initial-balance').value =
+        wallet.initial_balance || 0;
 
-    walletDialog.classList.add('show');
+    walletDialog.showModal();
 }
 
 function closeWalletDialog() {
-    walletDialog.classList.remove('show');
+    walletDialog.close();
     walletForm.reset();
 }
 
@@ -109,7 +124,9 @@ async function saveWallet(event) {
     const data = {
         name: document.getElementById('wallet-name').value.trim(),
         type: document.getElementById('wallet-type').value,
-        initial_balance: Number(document.getElementById('wallet-balance').value)
+        initial_balance: Number(
+            document.getElementById('initial-balance').value
+        )
     };
 
     saveWalletButton.disabled = true;
@@ -131,11 +148,13 @@ async function saveWallet(event) {
         showToast(result.message || 'Dompet berhasil disimpan', 'success');
         closeWalletDialog();
         await loadWallets();
+
     } catch (error) {
         showToast(error.message, 'error');
+
     } finally {
         saveWalletButton.disabled = false;
-        saveWalletButton.textContent = 'Simpan';
+        saveWalletButton.textContent = 'Save Wallet';
     }
 }
 
@@ -156,6 +175,7 @@ async function deleteWallet(id) {
 
         showToast(result.message || 'Dompet berhasil dihapus', 'success');
         await loadWallets();
+
     } catch (error) {
         showToast(error.message, 'error');
     }
@@ -174,7 +194,6 @@ walletForm.addEventListener('submit', saveWallet);
 
 document.addEventListener('DOMContentLoaded', () => {
     if (typeof requireLogin === 'function') requireLogin();
-    if (typeof setupLogout === 'function') setupLogout();
 
     loadWallets();
 });

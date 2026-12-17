@@ -16,8 +16,17 @@ function getCategoryTypeName(type) {
 }
 
 async function loadCategories() {
-    categoryList.innerHTML =
-        '<tr><td colspan="3" class="empty-cell">Memuat kategori...</td></tr>';
+    categoryList.replaceChildren();
+
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+
+    cell.colSpan = 3;
+    cell.className = 'empty-cell';
+    cell.textContent = error.message;
+
+    row.appendChild(cell);
+    categoryList.appendChild(row);
 
     try {
         const result = await callApi('/api/categories/read.php');
@@ -202,7 +211,6 @@ categoryDialog.addEventListener('click', event => {
 
 document.addEventListener('DOMContentLoaded', () => {
     if (typeof requireLogin === 'function') requireLogin();
-    if (typeof setupLogout === 'function') setupLogout();
 
     loadCategories();
 });
