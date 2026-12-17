@@ -7,13 +7,26 @@ function showToast(message, type = 'success') {
     }
 
     const toast = document.createElement('div');
-    toast.className = type === 'error' ? 'toast error' : 'toast';
+    toast.className = 'toast';
+
+    if (type === 'error') {
+        toast.classList.add('error');
+    } else if (type === 'warning') {
+        toast.classList.add('warning');
+    } else {
+        toast.classList.add('success');
+    }
+
     toast.textContent = message;
 
     container.appendChild(toast);
 
-    setTimeout(function () {
-        toast.remove();
+    setTimeout(() => {
+        toast.classList.add('toast-hide');
+
+        setTimeout(() => {
+            toast.remove();
+        }, 300);
     }, 3500);
 }
 
@@ -21,12 +34,17 @@ function setLoading(button, isLoading, loadingText = 'Memproses...') {
     if (!button) return;
 
     if (isLoading) {
-        button.dataset.originalText = button.textContent;
+        if (!button.disabled) {
+            button.dataset.originalText = button.textContent;
+        }
+
         button.textContent = loadingText;
         button.disabled = true;
+        button.classList.add('is-loading');
     } else {
         button.textContent = button.dataset.originalText || 'Simpan';
         button.disabled = false;
+        button.classList.remove('is-loading');
     }
 }
 

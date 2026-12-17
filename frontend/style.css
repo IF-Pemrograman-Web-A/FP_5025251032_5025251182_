@@ -434,22 +434,59 @@ h2 {
     right: 25px;
     display: grid;
     gap: 9px;
+    width: min(340px, calc(100% - 30px));
 }
 
 .toast {
     padding: 13px 17px;
-    min-width: 220px;
-    max-width: 340px;
+    width: 100%;
     background: white;
     border: 1px solid var(--border);
     border-left: 4px solid var(--success);
     border-radius: 10px;
     box-shadow: var(--shadow);
     font-size: 13px;
+    animation: toast-show .3s ease;
+    transition: opacity .3s, transform .3s;
 }
 
 .toast.error {
     border-left-color: var(--danger);
+}
+
+.toast.success {
+    border-left-color: var(--success);
+}
+
+.toast.warning {
+    border-left-color: #d6a343;
+}
+
+.toast-hide {
+    opacity: 0;
+    transform: translateX(20px);
+}
+
+@keyframes toast-show {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+button.is-loading {
+    opacity: .65;
+    cursor: wait;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
 }
 
 /* LOGIN AND REGISTER */

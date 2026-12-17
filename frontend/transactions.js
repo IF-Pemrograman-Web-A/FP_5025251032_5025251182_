@@ -260,6 +260,7 @@ async function openAddTransaction() {
 
     receiptPreviewContainer.style.display = 'none';
     oldReceiptContainer.style.display = 'none';
+    oldReceiptPreview.removeAttribute('src');
 
     clearPreviewUrl();
 
@@ -385,8 +386,7 @@ async function saveTransaction(event) {
         formData.append('remove_receipt', '1');
     }
 
-    saveTransactionButton.disabled = true;
-    saveTransactionButton.textContent = 'Menyimpan...';
+    setLoading(saveTransactionButton, true, 'Menyimpan...');
 
     try {
         const path = editingTransactionId
@@ -408,8 +408,7 @@ async function saveTransaction(event) {
         showToast(error.message, 'error');
 
     } finally {
-        saveTransactionButton.disabled = false;
-        saveTransactionButton.textContent = 'Simpan';
+        setLoading(saveTransactionButton, false);
     }
 }
 

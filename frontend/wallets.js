@@ -1,4 +1,3 @@
-
 let wallets = [];
 
 const walletList = document.getElementById('wallet-list');
@@ -129,8 +128,7 @@ async function saveWallet(event) {
         )
     };
 
-    saveWalletButton.disabled = true;
-    saveWalletButton.textContent = 'Menyimpan...';
+    setLoading(saveWalletButton, true, 'Menyimpan...');
 
     try {
         const path = walletId
@@ -153,8 +151,7 @@ async function saveWallet(event) {
         showToast(error.message, 'error');
 
     } finally {
-        saveWalletButton.disabled = false;
-        saveWalletButton.textContent = 'Save Wallet';
+        setLoading(saveWalletButton, false);
     }
 }
 

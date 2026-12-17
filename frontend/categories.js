@@ -148,8 +148,7 @@ async function saveCategory(event) {
         return;
     }
 
-    saveCategoryButton.disabled = true;
-    saveCategoryButton.textContent = 'Menyimpan...';
+    setLoading(saveCategoryButton, true, 'Menyimpan...');
 
     try {
         const path = editingCategoryId
@@ -173,8 +172,7 @@ async function saveCategory(event) {
         showToast(error.message, 'error');
 
     } finally {
-        saveCategoryButton.disabled = false;
-        saveCategoryButton.textContent = 'Simpan';
+        setLoading(saveCategoryButton, false);
     }
 }
 
