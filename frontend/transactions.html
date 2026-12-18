@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PENNY - Transactions</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#8d78b7">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="dashboard.html" class="brand">PENNY</a>
+
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="wallets.html">Wallets</a>
+            <a href="categories.html">Categories</a>
+            <a href="transactions.html" class="active">Transactions</a>
+            <button type="button" id="logout-button" class="nav-logout">Logout</button>
+        </div>
+    </nav>
+
+    <main class="page-container">
+        <div class="page-heading">
+            <div>
+                <h1>Transactions</h1>
+                <p>Catat dan pantau pemasukan serta pengeluaranmu.</p>
+            </div>
+
+            <button type="button" id="add-transaction-button" class="primary-button">
+                + Tambah Transaksi
+            </button>
+        </div>
+
+        <section class="feature-panel">
+            <h2 class="section-title">Filter Transaksi</h2>
+
+            <div class="filter-grid">
+                <div>
+                    <label for="filter-wallet">Dompet</label>
+                    <select id="filter-wallet">
+                        <option value="">Semua dompet</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filter-start-date">Dari tanggal</label>
+                    <input type="date" id="filter-start-date">
+                </div>
+
+                <div>
+                    <label for="filter-end-date">Sampai tanggal</label>
+                    <input type="date" id="filter-end-date">
+                </div>
+
+                <div class="filter-buttons">
+                    <button type="button" id="apply-filter-button" class="primary-button">
+                        Terapkan
+                    </button>
+
+                    <button type="button" id="reset-filter-button" class="secondary-button">
+                        Reset
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="feature-panel">
+            <div class="feature-table-wrap">
+                <table class="feature-table">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Deskripsi</th>
+                            <th>Kategori</th>
+                            <th>Dompet</th>
+                            <th>Jenis</th>
+                            <th>Nominal</th>
+                            <th>Struk</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="transaction-list">
+                        <tr>
+                            <td colspan="8" class="empty-cell">Memuat transaksi...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div id="transaction-dialog" class="feature-modal">
+        <div class="feature-modal-content transaction-modal-content">
+            <div class="feature-modal-heading">
+                <h2 id="transaction-dialog-title">Tambah Transaksi</h2>
+                <button type="button" id="close-transaction-dialog" class="modal-close">×</button>
+            </div>
+
+            <form id="transaction-form">
+                <label for="transaction-type">Jenis transaksi</label>
+                <select id="transaction-type" required>
+                    <option value="expense">Pengeluaran</option>
+                    <option value="income">Pemasukan</option>
+                </select>
+
+                <label for="transaction-amount">Nominal</label>
+                <input type="number" id="transaction-amount"
+                    min="1" step="any" required placeholder="Contoh: 50000">
+
+                <label for="transaction-wallet">Dompet</label>
+                <select id="transaction-wallet" required></select>
+
+                <label for="transaction-category">Kategori</label>
+                <select id="transaction-category" required></select>
+
+                <label for="transaction-date">Tanggal</label>
+                <input type="date" id="transaction-date" required>
+
+                <label for="transaction-description">Deskripsi</label>
+                <textarea id="transaction-description" maxlength="255"
+                    rows="3" placeholder="Keterangan transaksi (opsional)"></textarea>
+
+                <label for="transaction-receipt">Foto struk (opsional)</label>
+                <input type="file" id="transaction-receipt"
+                    accept="image/jpeg,image/png,image/webp">
+
+                <p class="field-help">Format JPG, PNG, atau WEBP. Maksimal 2 MB.</p>
+
+                <div id="receipt-preview-container" class="receipt-preview-container">
+                    <img id="receipt-preview" alt="Preview foto struk">
+                    <button type="button" id="remove-receipt-button"
+                        class="text-button delete-text-button">
+                        Hapus foto
+                    </button>
+                </div>
+
+                <div id="old-receipt-container" class="receipt-preview-container">
+                    <p>Struk saat ini:</p>
+                    <img id="old-receipt-preview" alt="Foto struk tersimpan">
+
+                    <label class="remove-old-receipt">
+                        <input type="checkbox" id="remove-old-receipt">
+                        Hapus struk lama
+                    </label>
+                </div>
+
+                <div class="feature-form-actions">
+                    <button type="button" id="cancel-transaction-button"
+                        class="secondary-button">
+                        Batal
+                    </button>
+
+                    <button type="submit" id="save-transaction-button"
+                        class="primary-button">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="config.js"></script>
+    <script src="api.js"></script>
+    <script src="ui.js"></script>
+    <script src="auth.js"></script>
+    <script src="transactions.js"></script>
+    <script src="pwa.js"></script>
+</body>
+</html>

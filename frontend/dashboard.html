@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | PENNY</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#8d78b7">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="dashboard.html" class="brand">PENNY</a>
+
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="wallets.html">Wallets</a>
+            <a href="categories.html">Categories</a>
+            <a href="transactions.html">Transactions</a>
+            <button id="logout-button" type="button" aria-label="Logout dari akun">
+                Logout
+            </button>
+        </div>
+    </nav>
+
+    <main class="page-container">
+        <section class="page-heading">
+            <div>
+                <h1>Dashboard</h1>
+                <p class="subtitle">Welcome to PENNY! Manage your money smarter.</p>
+            </div>
+        </section>
+
+        <section class="dashboard-grid">
+            <div class="dashboard-card">
+                <p>Total Balance</p>
+                <h2 id="total-balance">Rp0</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <p>Total Income</p>
+                <h2 id="total-income">Rp0</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <p>Total Expenses</p>
+                <h2 id="total-expense">Rp0</h2>
+            </div>
+        </section>
+
+        <section class="dashboard-charts">
+            <div class="chart-card">
+                <h2>Income & Expenses</h2>
+                <p class="chart-description">Monthly financial overview</p>
+                <div class="chart-container">
+                    <canvas id="monthly-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Expenses by Category</h2>
+                <p class="chart-description">Expense distribution by category</p>
+                <div class="chart-container">
+                    <canvas id="category-chart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="empty-dashboard">
+            <div class="empty-icon">◈</div>
+            <h2>Manage Your Wallets</h2>
+            <p>Keep track of your cash, bank accounts, and e-wallets.</p>
+            <a href="wallets.html" class="button button-primary">View My Wallets</a>
+        </section>
+    </main>
+
+    <div id="toast-container" class="toast-container"
+        aria-live="polite" aria-atomic="true"></div>
+
+    <script src="config.js"></script>
+    <script src="api.js"></script>
+    <script src="ui.js"></script>
+    <script src="auth.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="dashboard.js"></script>
+    <script src="pwa.js"></script>
+</body>
+</html>
